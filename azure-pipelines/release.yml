@@ -14,7 +14,7 @@ parameters:
     type: string
 
 pool:
-  name: ubuntu-latest
+  vmImage: ubuntu-latest
 
 variables:
   acr: foodfrenzy98.azurecr.io
