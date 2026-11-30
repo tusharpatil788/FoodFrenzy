@@ -18,4 +18,4 @@ resources:
     cpu: 500m
     memory: 512Mi
 
-envFromSecret: ""
+envFromSecret: foodfrenzy-app-db
