@@ -23,6 +23,7 @@ steps:
           -f $(chart)/values-${{ parameters.namespace }}.yaml \
           --set image.repository=$(acr)/${{ parameters.service }} \
           --set image.tag=${{ parameters.imageTag }} \
+          --set envFromSecret=${{ parameters.service }}-db \
           --wait --timeout 3m
         kubectl rollout status deployment/${{ parameters.service }} -n ${{ parameters.namespace }} --timeout=120s
         helm history ${{ parameters.service }} -n ${{ parameters.namespace }}
