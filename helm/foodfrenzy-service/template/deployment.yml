@@ -26,12 +26,12 @@ spec:
           ports:
             - containerPort: {{ .Values.service.targetPort }}
           {{- if .Values.envFromSecret }}
-                  {{- if .Values.envFromSecret }}
           envFrom:
             - secretRef:
                 name: {{ .Values.envFromSecret | quote }}
+                optional: true
           {{- end }}
-
+          
           startupProbe:
             httpGet:
               path: /actuator/health/liveness
