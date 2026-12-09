@@ -9,21 +9,41 @@ parameters:
 steps:
   - checkout: self
 
-  - task: AzureCLI@2
-    displayName: Helm deploy to ${{ parameters.namespace }}
-    inputs:
-      azureSubscription: sc-azure
-      scriptType: bash
-      scriptLocation: inlineScript
-      inlineScript: |
-        set -e
-        az aks get-credentials -g $(rg) -n $(aks) --overwrite-existing
-        helm upgrade --install ${{ parameters.service }} $(chart) \
-          -n ${{ parameters.namespace }} --create-namespace \
-          -f $(chart)/values-${{ parameters.namespace }}.yaml \
-          --set image.repository=$(acr)/${{ parameters.service }} \
-          --set image.tag=${{ parameters.imageTag }} \
-          --set envFromSecret=${{ parameters.service }}-db \
-          --rollback-on-failure --timeout 5m
-        kubectl rollout status deployment/${{ parameters.service }} -n ${{ parameters.namespace }} --timeout=120s
-        helm history ${{ parameters.service }} -n ${{ parameters.namespace }}
+-task: AWSShellScript@1
+ displayname: Helm deploy to ${{ parameters.namespace }}
+ inputs:
+  awsCredentials: 'AWS-DevOps'
+  regionName: 'ap-south-1'
+  scriptType: 'inline'
+  inlineScript: |
+    set -e
+    aws update-kubeconfig --name $(cluster_name) --region ap-south-1
+    helm upgrade --install ${{ parameters.service }} $(chart) \
+      -n ${{ parameters.namespace }} --create-namespace \
+      -f $(chart)/values-${{ parameters.namespace }}.yaml \
+      --set image.repository=$(ecr_repo)\
+      --set image.tag=${{ parameters.imageTag }} \
+      --set envFromSecret=${{ parameters.service }}-db \
+      --rollback-on-failure --timeout 5m
+    kubectl rollout status deployment/${{ parameters.service }} -n ${{ parameters.namespace }} --timeout=120s
+   
+
+
+
+
+ # - task: AzureCLI@2
+  #  displayName: Helm deploy to ${{ parameters.namespace }}
+   # inputs:
+    # scriptType: bash
+     # scriptLocation: inlineScript
+      #inlineScript: |
+       ##az aks get-credentials -g $(rg) -n $(aks) --overwrite-existing
+        #helm upgrade --install ${{ parameters.service }} $(chart) \
+         # -n ${{ parameters.namespace }} --create-namespace \
+         # -f $(chart)/values-${{ parameters.namespace }}.yaml \
+         # --set image.repository=$(acr)/${{ parameters.service }} \
+         # --set image.tag=${{ parameters.imageTag }} \
+         # --set envFromSecret=${{ parameters.service }}-db \
+         # --rollback-on-failure --timeout 5m
+        #kubectl rollout status deployment/${{ parameters.service }} -n ${{ parameters.namespace }} --timeout=120s
+        #helm history ${{ parameters.service }} -n ${{ parameters.namespace }}

@@ -1,14 +1,19 @@
-variable "subscription_id" {
-  type        = string
-  description = "Azure subscription ID"
+variable "region" {
+  default = "ap-south-1"
+  
 }
 
-variable "location" {
-  type    = string
-  default = "centralindia"
+variable "cluster_name" {
+  default = "foodfrenzy-eks"
 }
 
-variable "prefix" {
+variable "node_instance_type" {
+  default = "t3.medium"
+}
+
+
+
+/*variable "prefix" {
   type    = string
   default = "foodfrenzy98"
 }
@@ -27,3 +32,4 @@ variable "vm_size" {
   type    = string
   default = "Standard_B2s"
 }
+*/
